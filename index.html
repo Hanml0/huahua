@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>默契画画猜猜</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--pink:#ec4899;--rose:#fb7185;--purple:#8b5cf6;--deep:#27272a;--muted:#71717a;--card:rgba(255,255,255,.78);--line:rgba(255,255,255,.86);--green:#22c55e;--red:#ef4444}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;min-height:100dvh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--deep);background:radial-gradient(circle at 8% 4%,rgba(244,114,182,.32),transparent 30%),radial-gradient(circle at 92% 12%,rgba(168,85,247,.25),transparent 32%),linear-gradient(135deg,#fff1f2,#fdf2f8 48%,#f3e8ff);padding:max(18px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom));overflow-x:hidden}
+button,input,textarea{font-family:inherit}
+button{touch-action:manipulation;user-select:none}
+button:hover{transform:translateY(-1px) scale(1.01)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;transform:none;box-shadow:none}
+.app{width:min(100%,980px);margin:0 auto}
+.hero{text-align:center;margin:6px 0 20px}
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.82);border:1px solid #fbcfe8;color:#be185d;font-weight:900;font-size:13px;box-shadow:0 8px 24px rgba(219,39,119,.08)}
+h1{margin:12px 0 8px;font-size:clamp(36px,8vw,70px);line-height:.95;letter-spacing:-.07em}
+.subtitle{max-width:720px;margin:0 auto;color:var(--muted);font-size:clamp(14px,2.3vw,18px);line-height:1.75}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:0 24px 70px rgba(190,24,93,.13);backdrop-filter:blur(16px);padding:22px}
+.grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:18px;align-items:stretch}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.label{color:#be185d;font-size:13px;font-weight:950;margin-bottom:5px}
+h2{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.18;letter-spacing:-.03em}
+.btn{border:0;border-radius:18px;cursor:pointer;font-weight:950;min-height:50px;padding:14px 20px;transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease}
+.primary{color:white;background:linear-gradient(135deg,var(--pink),var(--purple));box-shadow:0 18px 36px rgba(236,72,153,.28)}
+.secondary{color:#52525b;background:rgba(255,255,255,.86);border:1px solid #fbcfe8}
+.danger{color:white;background:linear-gradient(135deg,#fb7185,#ef4444);box-shadow:0 16px 32px rgba(239,68,68,.22)}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.pill{padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.72);border:1px solid #fce7f3;line-height:1.55}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:rgba(255,255,255,.72);border:1px solid #fce7f3;border-radius:18px;padding:12px 14px}
+.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.stat strong{font-size:20px}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{min-height:70px;border-radius:22px;border:1px solid #fce7f3;background:#fff;color:#3f3f46;box-shadow:0 10px 24px rgba(219,39,119,.08);font-size:16px;font-weight:900;text-align:left;padding:16px;cursor:pointer}
+.choice b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pink);color:#fff;font-size:13px;margin-right:8px}
+.result{padding:16px;border-radius:22px;background:rgba(255,255,255,.78);border:1px solid #fce7f3;line-height:1.75;margin-top:16px}
+.ok{color:#16a34a}.no{color:#dc2626}
+.screen{display:none}.screen.active{display:block;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr}.top-row{align-items:stretch;flex-direction:column}.top-row .btn{width:100%}.choice-grid{grid-template-columns:1fr}.card{border-radius:24px;padding:17px}.row{display:grid;grid-template-columns:1fr 1fr;width:100%}.row.single{grid-template-columns:1fr}.btn{width:100%}h1{font-size:39px}.subtitle{font-size:14px;line-height:1.65}}
+@media(max-width:360px){.row{grid-template-columns:1fr}h1{font-size:34px}}
+
+canvas{width:100%;height:360px;background:white;border:1px solid #fbcfe8;border-radius:22px;touch-action:none;box-shadow:0 10px 24px rgba(219,39,119,.08)}
+input{width:100%;border:1px solid #fbcfe8;border-radius:18px;padding:14px;font-size:16px;background:#fff;margin-top:12px}
+@media(max-width:560px){canvas{height:300px}}
+</style>
+</head>
+<body>
+<main class="app">
+<section class="hero">
+  <div class="badge">🎨 灵魂画手挑战</div>
+  <h1>默契画画猜猜</h1>
+  <p class="subtitle">一个人看题画画，另一个人猜。猜不猜中都很容易笑出来。</p>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <div class="top-row">
+      <div><div class="label">画画猜猜</div><h2>灵魂画手上线</h2></div>
+      <button class="btn secondary" id="resetBtn">重开</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><small>回合</small><strong id="round">1 / 5</strong></div>
+      <div class="stat"><small>猜对</small><strong id="score">0</strong></div>
+      <div class="stat"><small>画手</small><strong id="drawer">小韩</strong></div>
+    </div>
+    <div class="pill" id="promptBox">点击“查看题目”。</div>
+    <div class="row">
+      <button class="btn primary" id="showBtn">查看题目</button>
+      <button class="btn secondary" id="hideBtn">开始猜</button>
+    </div>
+    <div class="result" id="log">规则：画手看题并画出来，猜的人输入答案。</div>
+  </div>
+  <div class="card">
+    <canvas id="canvas" width="800" height="520"></canvas>
+    <div class="row">
+      <button class="btn secondary" id="clearBtn">清空画板</button>
+      <button class="btn secondary" id="undoBtn">换一题</button>
+    </div>
+    <input id="guess" placeholder="猜的人把答案写这里" />
+    <div class="row">
+      <button class="btn primary" id="rightBtn">猜对了</button>
+      <button class="btn danger" id="wrongBtn">没猜中</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+const prompts=["第一次约会","对方生气的样子","你们最常吃的东西","下一次约会地点","对方像的小动物","晚安前的表情","一起旅行","最爱的奶茶","吵架后和好","情侣自拍"];
+let pool=[],round=0,score=0,drawer="小韩",current="";
+const $=id=>document.getElementById(id);const c=$("canvas"),ctx=c.getContext("2d");let drawing=false,last=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){pool=shuffle(prompts);round=0;score=0;drawer="小韩";nextPrompt();render();clearCanvas();$("log").textContent="规则：画手看题并画出来，猜的人输入答案。"}
+function nextPrompt(){current=pool[round%pool.length]}
+function render(){$("round").textContent=`${round+1} / 5`;$("score").textContent=score;$("drawer").textContent=drawer;$("promptBox").textContent="题目已隐藏，画手可点击查看。";$("guess").value=""}
+function clearCanvas(){ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.lineWidth=8;ctx.lineCap="round";ctx.strokeStyle="#ec4899"}
+function pos(e){const r=c.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)*c.width/r.width,y:(p.clientY-r.top)*c.height/r.height}}
+function down(e){drawing=true;last=pos(e);e.preventDefault()}function move(e){if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;e.preventDefault()}function up(){drawing=false}
+c.addEventListener("mousedown",down);c.addEventListener("mousemove",move);window.addEventListener("mouseup",up);c.addEventListener("touchstart",down,{passive:false});c.addEventListener("touchmove",move,{passive:false});c.addEventListener("touchend",up);
+$("showBtn").onclick=()=>{$("promptBox").innerHTML=`画手 ${drawer} 的题目：<b>${current}</b><br>看完后点“开始猜”隐藏。`};
+$("hideBtn").onclick=()=>{$("promptBox").textContent="题目已隐藏，开始画吧！"};
+$("clearBtn").onclick=clearCanvas;
+$("undoBtn").onclick=()=>{pool=shuffle(prompts);nextPrompt();clearCanvas();$("promptBox").textContent="已换题，点击查看题目。"};
+function finish(ok){if(ok)score++;$("log").innerHTML+=`<br>${round+1}. ${ok?"✅":"❌"} 题目：${current}，猜测：${$("guess").value||"未填写"}`;round++;drawer=drawer==="小韩"?"小王":"小韩";if(round>=5){$("promptBox").innerHTML=`🎉 游戏结束！猜对 <b>${score}/5</b>。${score>=4?"默契和画技都很强！":"重点不是猜中，是笑得开心。"}`;return}nextPrompt();clearCanvas();render()}
+$("rightBtn").onclick=()=>finish(true);$("wrongBtn").onclick=()=>finish(false);$("resetBtn").onclick=start;start();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
